@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | Sebrae Digital Day 2026</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #050505;
+            --card-bg: rgba(255, 255, 255, 0.03);
+            --accent-blue: #00d4ff;
+            --accent-purple: #7000ff;
+            --text-color: #ffffff;
+            --gradient: linear-gradient(90deg, #00d4ff, #7000ff);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(0, 212, 255, 0.15) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(112, 0, 255, 0.15) 0%, transparent 40%);
+            padding: 20px;
+        }
+
+        /* Logo reduzida pela metade */
+        .logo-container {
+            margin-bottom: 30px;
+            max-width: 150px; 
+            width: 50%;
+        }
+
+        .logo-container img {
+            width: 100%;
+            height: auto;
+        }
+
+        .dashboard-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 30px;
+            padding: 40px 30px;
+            width: 100%;
+            max-width: 700px;
+            text-align: center;
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.6);
+        }
+
+        .label {
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: 600;
+            color: var(--accent-blue);
+            font-size: 0.8rem;
+            margin-bottom: 5px;
+        }
+
+        .main-number {
+            font-size: 6rem;
+            font-weight: 900;
+            background: var(--gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            line-height: 1;
+            margin-bottom: 10px;
+        }
+
+        .percentage {
+            font-size: 1.3rem;
+            font-weight: 800;
+            margin-bottom: 25px;
+            opacity: 0.9;
+        }
+
+        .progress-wrapper {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.1);
+            height: 12px;
+            border-radius: 10px;
+            margin: 15px 0;
+            overflow: hidden;
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            background: var(--gradient);
+            border-radius: 10px;
+            transition: width 1.5s ease-in-out;
+            box-shadow: 0 0 15px rgba(0, 212, 255, 0.4);
+        }
+
+        .meta-text {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.75rem;
+            opacity: 0.5;
+            font-weight: 600;
+        }
+
+        /* Badge de Última Atualização */
+        .update-time {
+            margin-top: 20px;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: rgba(255, 255, 255, 0.4);
+        }
+
+        #last-sync { color: var(--accent-blue); font-weight: bold; }
+
+        .footer-info {
+            margin-top: 30px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            width: 100%;
+            max-width: 700px;
+        }
+
+        .info-box {
+            background: rgba(255, 255, 255, 0.04);
+            padding: 15px;
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            text-align: center;
+        }
+
+        .info-val { font-size: 1.5rem; font-weight: 800; display: block; }
+        .info-label { font-size: 0.65rem; text-transform: uppercase; opacity: 0.5; }
+
+        @media (max-width: 600px) {
+            .main-number { font-size: 3.5rem; }
+            .footer-info { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="logo-container">
+        <img src="https://integra-aovivo.s3.amazonaws.com/digitaldaysebrae2026/Upload/templates/template_18/logo-digital-day-2026.svg" alt="Sebrae Digital Day 2026">
+    </div>
+
+    <div class="dashboard-card">
+        <span class="label">Inscritos Confirmados</span>
+        <div id="count" class="main-number">...</div>
+        <div id="perc" class="percentage">0%</div>
+
+        <div class="progress-wrapper">
+            <div id="bar" class="progress-bar"></div>
+        </div>
+        
+        <div class="meta-text">
+            <span>0</span>
+            <span>META: 5.000</span>
+        </div>
+
+        <div class="update-time">
+            Última atualização: <span id="last-sync">--:--:--</span>
+        </div>
+    </div>
+
+    <div class="footer-info">
+        <div class="info-box">
+            <span id="days-left" class="info-val">--</span>
+            <span class="info-label">Dias para o evento</span>
+        </div>
+        <div class="info-box">
+            <span class="info-val" style="color: #00ff88;">ATIVO</span>
+            <span class="info-label">Sincronização Webhook</span>
+        </div>
+    </div>
+
+    <script>
+        const META = 5000;
+        const EVENT_DATE = new Date('2026-04-30T00:00:00');
+        const ENDPOINT = 'https://n8n.srv1064194.hstgr.cloud/webhook/digital-day';
+
+        function updateCountdown() {
+            const now = new Date();
+            const diff = EVENT_DATE - now;
+            const days = Math.ceil(diff / (1000 * 60 * 60 * 24));
+            document.getElementById('days-left').innerText = days > 0 ? days : 0;
+        }
+
+        function getTimestamp() {
+            const agora = new Date();
+            return agora.toLocaleTimeString('pt-BR');
+        }
+
+        async function fetchData() {
+            try {
+                const response = await fetch(ENDPOINT);
+                if (!response.ok) throw new Error('Falha na rede');
+                
+                const data = await response.json();
+                const totalInscritos = parseInt(data.inscritos);
+                
+                // Cálculos
+                const percentagem = Math.min((totalInscritos / META) * 100, 100).toFixed(1);
+
+                // Atualizar DOM
+                document.getElementById('count').innerText = totalInscritos.toLocaleString('pt-BR');
+                document.getElementById('perc').innerText = `${percentagem}% da meta atingida`;
+                document.getElementById('bar').style.width = `${percentagem}%`;
+                document.getElementById('last-sync').innerText = getTimestamp();
+
+            } catch (error) {
+                console.error("Erro ao sincronizar:", error);
+                document.getElementById('last-sync').innerText = "Erro na conexão";
+            }
+        }
+
+        // Init
+        updateCountdown();
+        fetchData();
+
+        // Loop 1 min
+        setInterval(fetchData, 60000);
+        setInterval(updateCountdown, 3600000);
+    </script>
+</body>
+</html>
